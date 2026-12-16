@@ -14,6 +14,7 @@ import org.ruru.ffta2editor.TextController.StringPropertyCell;
 import org.ruru.ffta2editor.TextController.StringWithId;
 import org.ruru.ffta2editor.TextController.StringWithIdCell;
 import org.ruru.ffta2editor.model.ability.AbilityData;
+import org.ruru.ffta2editor.model.ability.ActiveAbilityData;
 import org.ruru.ffta2editor.model.ability.SPAbilityData;
 import org.ruru.ffta2editor.model.character.CharacterData;
 import org.ruru.ffta2editor.model.formation.FormationData;
@@ -36,9 +37,11 @@ import javafx.fxml.FXML;
 import org.ruru.ffta2editor.utility.AutoCompleteComboBox;
 
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextField;
 import javafx.util.Pair;
 import javafx.util.StringConverter;
@@ -65,14 +68,14 @@ public class FormationController {
         }
     }
     
-    public static class FormationUnitCell extends ListCell<FormationUnit> {
+    public static class FormationUnitCell<T extends FormationUnit> extends ListCell<T> {
         Label label = new Label();
 
         public FormationUnitCell() {
             label.setStyle("-fx-text-fill: black");
         }
 
-        @Override protected void updateItem(FormationUnit unit, boolean empty) {
+        @Override protected void updateItem(T unit, boolean empty) {
             super.updateItem(unit, empty);
             if (unit != null) {
                 String unitName;
@@ -658,6 +661,8 @@ public class FormationController {
         }
     }
 
+    private ObjectProperty<FormationUnit> copyUnitData = new SimpleObjectProperty<>();
+
     public void loadFormations() throws Exception {
         if (App.archive != null) {
             int numFormations = App.entrydata.numFiles() / 2;
@@ -690,7 +695,34 @@ public class FormationController {
             formationList.setItems(formationDataList);
             formationList.setCellFactory(x -> new FormationCell());
 
-            formationUnitList.setCellFactory(x -> new FormationUnitCell());
+            formationUnitList.setCellFactory(x -> {
+                var cell = new FormationUnitCell<FormationUnit>();
+
+                ContextMenu menu = new ContextMenu();
+
+                MenuItem copyItem = new MenuItem("Copy");
+                copyItem.setOnAction(event -> copyUnitData.set(cell.getItem()));
+
+                
+                MenuItem pasteItem = new MenuItem();
+                pasteItem.textProperty().bind(copyUnitData.asString("Paste from \"%s\""));
+                pasteItem.setOnAction(event -> {
+                    if (copyUnitData != null) {
+                        cell.getItem().copyFrom(copyUnitData.get());
+                    }
+                });
+                menu.getItems().addAll(copyItem, pasteItem);
+
+                cell.emptyProperty().addListener((observable, oldValue, newValue) -> {
+                    if (newValue) {
+                        cell.setContextMenu(null);
+                    } else {
+                        cell.setContextMenu(menu);
+                    }
+                });
+
+                return cell;
+            });
 
             character.setData(App.characterList);
             character.setCellFactory(x -> new CharacterCell());

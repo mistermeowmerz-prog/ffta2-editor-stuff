@@ -6,6 +6,7 @@ import java.util.logging.Logger;
 
 import org.ruru.ffta2editor.App;
 import org.ruru.ffta2editor.model.ability.AbilityData;
+import org.ruru.ffta2editor.model.ability.ActiveAbilityData;
 import org.ruru.ffta2editor.model.ability.SPAbilityData;
 import org.ruru.ffta2editor.model.character.CharacterData;
 import org.ruru.ffta2editor.model.item.EquipmentData;
@@ -207,6 +208,69 @@ public class FormationUnit {
         lootGil.set(App.itemTableList.get(0));
         faction.set((byte)0);
         _0x3b.set((byte)0);
+
+        nameString.bind(new StringBinding() {
+            {bind(name);}
+            @Override
+            protected String computeValue() {
+                int index = Short.toUnsignedInt(name.getValue());
+                if (index < App.characterNames.size()) {
+                    return App.characterNames.get(index).string().getValue();
+                } else {
+                    return "";
+                }
+            }
+        });
+    }
+
+    public void copyFrom(FormationUnit source) {
+        character.set(source.character.getValue());
+        job.set(source.job.getValue());
+        minLevel.set(source.minLevel.getValue());
+        maxLevel.set(source.maxLevel.getValue());
+        name.set(source.name.getValue());
+
+        _0x06.set(source._0x06.getValue());
+        _0x07.set(source._0x07.getValue());
+        _0x08.set(source._0x08.getValue());
+        _0x09.set(source._0x09.getValue());
+        xPosition.set(source.xPosition.getValue());
+        yPosition.set(source.yPosition.getValue());
+        _0x0c.set(source._0x0c.getValue());
+        _0x0d.set(source._0x0d.getValue());
+
+        primaryAbility1.set(source.primaryAbility1.getValue());
+        primaryAbility2.set(source.primaryAbility2.getValue());
+        primaryAbility3.set(source.primaryAbility3.getValue());
+        primaryAbility4.set(source.primaryAbility4.getValue());
+        primaryAbility5.set(source.primaryAbility5.getValue());
+        primaryAbility6.set(source.primaryAbility6.getValue());
+
+        secondaryAbilitySet.set(source.secondaryAbilitySet.getValue());
+        secondaryAbility1.set(source.secondaryAbility1.getValue());
+        secondaryAbility2.set(source.secondaryAbility2.getValue());
+        secondaryAbility3.set(source.secondaryAbility3.getValue());
+        secondaryAbility4.set(source.secondaryAbility4.getValue());
+
+        reactionAbility.set(source.reactionAbility.getValue());
+        passiveAbility.set(source.passiveAbility.getValue());
+
+        equipment1.set(source.equipment1.getValue());
+        equipment2.set(source.equipment2.getValue());
+        equipment3.set(source.equipment3.getValue());
+        equipment4.set(source.equipment4.getValue());
+        equipment5.set(source.equipment5.getValue());
+
+        _0x32.set(source._0x32.getValue());
+        _0x33.set(source._0x33.getValue());
+        lootLevel1.set(source.lootLevel1.getValue());
+        lootLevel2.set(source.lootLevel2.getValue());
+        lootLevel3.set(source.lootLevel3.getValue());
+        lootLevel4.set(source.lootLevel4.getValue());
+        lootConsumable.set(source.lootConsumable.getValue());
+        lootGil.set(source.lootGil.getValue());
+        faction.set(source.faction.getValue());
+        _0x3b.set(source._0x3b.getValue());
 
         nameString.bind(new StringBinding() {
             {bind(name);}
